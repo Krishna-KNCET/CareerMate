@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CareerMate - Your personalized career guidance and development platform">
+    <title>{% block title %}CareerMate{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block styles %}{% endblock %}
+</head>
+{% set sidebar_visible = session.user_id and not hide_sidebar %}
+<body class="{{ 'has-sidebar' if sidebar_visible else 'no-sidebar' }}">
+    <!-- Layout Container -->
+    <div class="sidebar-container">
+        {% if sidebar_visible %}
+        <!-- Sidebar Toggle Button -->
+        <button class="sidebar-toggle" id="sidebarToggle" title="Toggle sidebar">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <!-- Left Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="{{ url_for('dashboard') }}" class="sidebar-logo">
+                    <span class="logo-icon">🎓</span>
+                    <span class="logo-text">CareerMate</span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <h3 class="section-title">Main</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                                <span class="nav-icon">📊</span>
+                                <span class="nav-text">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('careers') }}" class="nav-link {% if request.endpoint == 'careers' %}active{% endif %}">
+                                <span class="nav-icon">🎯</span>
+                                <span class="nav-text">Career Paths</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('tracker') }}" class="nav-link {% if request.endpoint == 'tracker' %}active{% endif %}">
+                                <span class="nav-icon">📝</span>
+                                <span class="nav-text">Daily Tracker</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="section-title">Resources</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="{{ url_for('how_it_works') }}" class="nav-link {% if request.endpoint == 'how_it_works' %}active{% endif %}">
+                                <span class="nav-icon">❓</span>
+                                <span class="nav-text">How It Works</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('contact') }}" class="nav-link {% if request.endpoint == 'contact' %}active{% endif %}">
+                                <span class="nav-icon">📧</span>
+                                <span class="nav-text">Contact Us</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('chat') }}" class="nav-link {% if request.endpoint == 'chat' %}active{% endif %}">
+                                <span class="nav-icon">AI</span>
+                                <span class="nav-text">AI Chat</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('database_viewer') }}" class="nav-link {% if request.endpoint == 'database_viewer' %}active{% endif %}">
+                                <span class="nav-icon">💾</span>
+                                <span class="nav-text">Database</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="section-title">Account</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="/" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                                <span class="nav-icon">🏠</span>
+                                <span class="nav-text">Home</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('logout') }}" class="nav-link nav-logout {% if request.endpoint == 'logout' %}active{% endif %}">
+                                <span class="nav-icon">🚪</span>
+                                <span class="nav-text">Logout</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </aside>
+        {% endif %}
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            <main class="main-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="alerts-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="footer">
+                <p>&copy; 2024 CareerMate. All rights reserved.</p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Sidebar Toggle Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const toggleBtn = document.getElementById('sidebarToggle');
+
+            if (toggleBtn && sidebar) {
+                toggleBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                    toggleBtn.classList.toggle('active');
+                    
+                    // Save preference
+                    localStorage.setItem('sidebarOpen', sidebar.classList.contains('active'));
+                });
+
+                // Restore sidebar state
+                const isSidebarOpen = localStorage.getItem('sidebarOpen') === 'true';
+                if (isSidebarOpen) {
+                    sidebar.classList.add('active');
+                    toggleBtn.classList.add('active');
+                }
+
+                // Close sidebar on link click (mobile)
+                if (window.innerWidth < 768) {
+                    sidebar.querySelectorAll('.nav-link').forEach(link => {
+                        link.addEventListener('click', function() {
+                            sidebar.classList.remove('active');
+                            toggleBtn.classList.remove('active');
+                        });
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerMate - Admin Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <span class="logo-icon large">🔐</span>
+                <h1>Admin Login</h1>
+                <p>Restricted area — administrators only</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="/admin/login" class="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="Enter admin username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter admin password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Login as Admin</button>
+            </form>
+
+            <p class="auth-switch">
+                <a href="/" style="color: #2563eb; text-decoration: underline;">← Back to Home</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Handle refresh button on admin login page
+        window.addEventListener('load', function() {
+            if (window.performance && window.performance.navigation.type === 1) {
+                // On page refresh, reload to clear any stale data
+                window.location.href = '/admin/login';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - CareerMate{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Welcome Header -->
+    <div class="dashboard-header">
+        <div class="welcome-message">
+            <h1 class="gradient-text">Welcome back, {{ username }}! 👋</h1>
+            <p class="subtitle">Continue your learning journey and achieve your career goals</p>
+        </div>
+        <div class="header-actions">
+            <div class="search-box">
+                <input type="text" placeholder="Search courses, careers..." class="search-input">
+                <span class="search-icon">🔍</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-grid">
+        <div class="stat-card stat-primary">
+            <div class="stat-icon">📚</div>
+            <div class="stat-content">
+                    <h3 class="stat-number">{{ courses_enrolled or 0 }}</h3>
+                <p class="stat-label">Courses Enrolled</p>
+            </div>
+            <div class="stat-trend">
+                    <span class="trend-up">Distinct resources logged</span>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-success">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-content">
+                    <h3 class="stat-number">{{ progress_rate or 0 }}%</h3>
+                <p class="stat-label">Progress Rate</p>
+            </div>
+            <div class="stat-trend">
+                    <span class="trend-up">Completed / total entries</span>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-warning">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-content">
+                    <h3 class="stat-number">{{ learning_time_hours or 0 }}</h3>
+                <p class="stat-label">Sessions Logged</p>
+            </div>
+            <div class="stat-trend">
+                    <span class="trend-up">Count of tracker entries</span>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-info">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-content">
+                    <h3 class="stat-number">{{ achievements_count or 0 }}</h3>
+                <p class="stat-label">Completed Items</p>
+            </div>
+            <div class="stat-trend">
+                    <span class="trend-neutral">Completed logs</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="dashboard-grid">
+        <!-- Left Column -->
+        <div class="dashboard-left">
+            <!-- Active Learning Path -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>🚀 Active Learning Path</h2>
+                    <a href="{{ url_for('tracker') }}" class="view-all">View Tracker →</a>
+                </div>
+                <div class="course-list">
+                    {% if continue_learning %}
+                        {% for item in continue_learning %}
+                        <div class="course-item-compact">
+                            <span class="learning-resource">📚 {{ item.resource or 'Resource' }} — Goal: <strong>{{ item.goal }}</strong> — Status: <span class="status-badge">{{ item.status }}</span> — Updated: {{ item.date }}</span>
+                            <a class="btn-continue" href="{{ url_for('tracker') }}">Update</a>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <span class="empty-icon">📝</span>
+                            <p>No learning logs yet. Add your first entry in the tracker.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>⚡ Quick Actions</h2>
+                </div>
+                <div class="action-grid">
+                    <a href="{{ url_for('careers') }}" class="action-card">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">🎯</div>
+                        <div class="action-content">
+                            <h4>Explore Careers</h4>
+                            <p>Discover paths</p>
+                        </div>
+                    </a>
+                    
+                    <a href="{{ url_for('tracker') }}" class="action-card">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">📊</div>
+                        <div class="action-content">
+                            <h4>Track Progress</h4>
+                            <p>View analytics</p>
+                        </div>
+                    </a>
+                    
+                    <a href="{{ url_for('how_it_works') }}" class="action-card">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">💡</div>
+                        <div class="action-content">
+                            <h4>Get Help</h4>
+                            <p>Learn more</p>
+                        </div>
+                    </a>
+                    
+                    <a href="{{ url_for('contact') }}" class="action-card">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">💬</div>
+                        <div class="action-content">
+                            <h4>Contact Us</h4>
+                            <p>Get support</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="dashboard-right">
+            <!-- Weekly Activity -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>📈 Weekly Activity</h2>
+                </div>
+                <div class="activity-chart">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Upcoming Tasks -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>✅ Today's Tasks</h2>
+                    <span class="badge">{{ pending_tasks|length }} pending</span>
+                </div>
+
+                <div class="task-list">
+                    {% if pending_tasks %}
+                        {% for task in pending_tasks %}
+                        <div class="task-item">
+                            <input type="checkbox" id="task{{ loop.index }}" class="task-checkbox">
+                            <label for="task{{ loop.index }}" class="task-label">
+                                <span class="task-title">{{ task.goal }}</span>
+                                <span class="task-time">{{ task.status }} • {{ task.date }}</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <span class="empty-icon">✅</span>
+                            <p>No pending tasks. Great job!</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <a class="btn-add-task" href="{{ url_for('tracker') }}">+ Add New Task</a>
+
+                <div class="section-header" style="margin-top:18px;">
+                    <h2>🏆 Recent Achievements</h2>
+                </div>
+                <div class="achievement-list">
+                    {% if completed_items %}
+                        {% for achievement in completed_items %}
+                        <div class="achievement-item">
+                            <div class="achievement-badge">🏅</div>
+                            <div class="achievement-details">
+                                <h4>{{ achievement.goal }}</h4>
+                                <p>{{ achievement.resource or 'Resource' }} • {{ achievement.date }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <span class="empty-icon">🏆</span>
+                            <p>No completed milestones yet. Finish a task to see it here.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+<script>
+    // Simple bar chart for weekly activity
+    const canvas = document.getElementById('activityChart');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        const labels = {{ weekly_labels|tojson }};
+        const values = {{ weekly_values|tojson }};
+        const maxVal = Math.max(...values, 1);
+
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+
+        const barWidth = canvas.width / (labels.length * 2);
+        const spacing = barWidth;
+
+        values.forEach((val, index) => {
+            const barHeight = (val / maxVal) * (canvas.height - 40);
+            const x = (index * (barWidth + spacing)) + spacing;
+            const y = canvas.height - barHeight - 20;
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#6c63ff');
+            gradient.addColorStop(1, '#4e54c8');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(x, y, barWidth, barHeight);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(labels[index].slice(5), x + barWidth/2, canvas.height - 5);
+        });
+    }
+</script>
+{% endblock %}

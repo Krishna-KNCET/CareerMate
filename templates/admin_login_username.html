@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerMate - Admin Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <span class="logo-icon large">🔐</span>
+                <h1>Admin Portal</h1>
+                <p>Restricted area — administrators only</p>
+            </div>
+
+            <div class="step-indicator">
+                <div class="step active">
+                    <span class="step-number">1</span>
+                    <span class="step-label">Username</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <span class="step-label">Password</span>
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('admin_login_username') }}" class="login-form">
+                <div class="form-group">
+                    <label for="username">Admin Username</label>
+                    <input type="text" id="username" name="username" placeholder="Enter admin username" required autofocus>
+                    <p class="input-hint">Admin verification required</p>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Next</button>
+            </form>
+
+            <p class="auth-switch"><a href="{{ url_for('index') }}">← Back to Home</a></p>
+        </div>
+    </div>
+
+    <style>
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+            gap: 0.5rem;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .step-number {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: #e5e7eb;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .step.active .step-number {
+            background-color: #f59e0b;
+            color: white;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+
+        .step-label {
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .step.active .step-label {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+
+        .step-divider {
+            width: 40px;
+            height: 2px;
+            background-color: #e5e7eb;
+            margin: 0 0.5rem 1.2rem 0.5rem;
+        }
+
+        .input-hint {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 0.5rem;
+        }
+    </style>
+
+    <script>
+        // Redirect to homepage on page refresh
+        window.addEventListener('load', function() {
+            if (window.performance && window.performance.navigation.type === 1) {
+                window.location.href = '/';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ career_name }} Resources - CareerMate{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <a href="{{ url_for('careers') }}" class="back-link">← Back to Career Paths</a>
+        <h1>{{ career_name }}</h1>
+        <p>Curated learning resources to help you become a {{ career_name }}</p>
+    </div>
+
+    <!-- YouTube Videos Section -->
+    <section class="resource-section">
+        <div class="section-header">
+            <span class="section-icon">🎬</span>
+            <h2>Video Learning (YouTube)</h2>
+        </div>
+        <div class="resource-grid">
+            {% for resource in youtube_resources %}
+            <div class="resource-card youtube">
+                <span class="resource-type">YouTube</span>
+                <h4>{{ resource.title }}</h4>
+                <a href="{{ resource.link }}" target="_blank" class="btn btn-secondary">Watch Video →</a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Website References Section -->
+    <section class="resource-section">
+        <div class="section-header">
+            <span class="section-icon">🌐</span>
+            <h2>Website References</h2>
+        </div>
+        <div class="resource-grid">
+            {% for resource in website_resources %}
+            <div class="resource-card website">
+                <span class="resource-type">Website</span>
+                <h4>{{ resource.title }}</h4>
+                <a href="{{ resource.link }}" target="_blank" class="btn btn-secondary">Visit Website →</a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Reference Links Section -->
+    <section class="resource-section">
+        <div class="section-header">
+            <span class="section-icon">📚</span>
+            <h2>Base Papers & References</h2>
+        </div>
+        <div class="resource-grid">
+            {% for resource in reference_resources %}
+            <div class="resource-card reference">
+                <span class="resource-type">Reference</span>
+                <h4>{{ resource.title }}</h4>
+                <a href="{{ resource.link }}" target="_blank" class="btn btn-secondary">View Reference →</a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="cta-section">
+        <p>Ready to start learning?</p>
+        <a href="{{ url_for('tracker') }}" class="btn btn-primary btn-large">Track Your Progress →</a>
+    </div>
+</div>
+{% endblock %}

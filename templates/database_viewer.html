@@ -1,0 +1,481 @@
+{% extends "base.html" %}
+
+{% block title %}Database Viewer - CareerMate{% endblock %}
+
+{% block content %}
+<style>
+    .db-container {
+        padding: 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .db-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .db-header h1 {
+        margin: 0;
+        font-size: 2.5rem;
+    }
+    
+    .table-section {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .table-title {
+        font-size: 1.8rem;
+        color: #667eea;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 3px solid #667eea;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+    
+    .data-table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .data-table th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+    }
+    
+    .data-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .data-table tbody tr:hover {
+        background-color: #f8f9ff;
+        transition: background-color 0.3s;
+    }
+    
+    .data-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .status-completed {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .status-in-progress {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-pending {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+    
+    .resource-link {
+        color: #667eea;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+    
+    .resource-link:hover {
+        color: #764ba2;
+        text-decoration: underline;
+    }
+    
+    .empty-message {
+        text-align: center;
+        padding: 30px;
+        color: #888;
+        font-style: italic;
+    }
+    
+    .record-count {
+        color: #888;
+        font-size: 0.9rem;
+        margin-left: 10px;
+    }
+    
+    .id-col {
+        width: 60px;
+        text-align: center;
+        font-weight: 600;
+        color: #667eea;
+    }
+    
+    .clickable-cell {
+        cursor: pointer;
+        position: relative;
+        max-width: 300px;
+    }
+    
+    .cell-content {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .cell-content.expanded {
+        white-space: normal;
+        word-wrap: break-word;
+    }
+    
+    .expand-icon {
+        color: #667eea;
+        font-size: 0.8rem;
+        margin-left: 5px;
+        opacity: 0.7;
+    }
+    
+    .full-link {
+        font-size: 0.85rem;
+        color: #667eea;
+        word-break: break-all;
+    }
+    
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+    }
+    
+    .modal-content {
+        background-color: white;
+        margin: 5% auto;
+        padding: 30px;
+        border-radius: 12px;
+        width: 80%;
+        max-width: 700px;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+    
+    .modal-header {
+        font-size: 1.5rem;
+        color: #667eea;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #667eea;
+    }
+    
+    .modal-body {
+        line-height: 1.6;
+    }
+    
+    .modal-body .field {
+        margin-bottom: 15px;
+    }
+    
+    .modal-body .field-label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+    }
+    
+    .modal-body .field-value {
+        padding: 10px;
+        background: #f8f9ff;
+        border-radius: 6px;
+        word-wrap: break-word;
+    }
+    
+    .close-modal {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    
+    .close-modal:hover {
+        color: #667eea;
+    }
+    
+    .clickable-row {
+        cursor: pointer;
+    }
+    
+    .clickable-row:hover {
+        background-color: #e8ecff !important;
+    }
+</style>
+
+<div class="db-container">
+    <div class="db-header">
+        <h1>🗄️ Database Viewer</h1>
+        <p>View all database tables and records</p>
+    </div>
+
+    <!-- Users Table -->
+    <div class="table-section">
+        <h2 class="table-title">
+            👤 Users Table
+            <span class="record-count">({{ users|length }} records)</span>
+        </h2>
+        {% if users %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="id-col">ID</th>
+                    <th>Username</th>
+                    <th>Admin</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr class="clickable-row" data-type="user" data-id="{{ user[0] }}" data-username="{{ user[1] }}" data-admin="{{ user[2] if user|length > 2 else 0 }}">
+                    <td class="id-col">{{ user[0] }}</td>
+                    <td>{{ user[1] }}</td>
+                    <td>{{ 'Yes' if (user|length > 2 and user[2]) else 'No' }}</td>
+                    <td><span style="color: #667eea; font-size: 0.85rem;">👁️ View Details</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-message">No users found in the database.</p>
+        {% endif %}
+    </div>
+
+    <!-- Resources Table -->
+    <div class="table-section">
+        <h2 class="table-title">
+            📚 Resources Table
+            <span class="record-count">({{ resources|length }} records)</span>
+        </h2>
+        {% if resources %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="id-col">ID</th>
+                    <th>Career</th>
+                    <th>Type</th>
+                    <th>Title</th>
+                    <th>Link</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for resource in resources %}
+                <tr class="clickable-row" data-type="resource" data-id="{{ resource[0] }}" data-career="{{ resource[1] }}" data-restype="{{ resource[2] }}" data-title="{{ resource[3] }}" data-link="{{ resource[4] }}">
+                    <td class="id-col">{{ resource[0] }}</td>
+                    <td>{{ resource[1] }}</td>
+                    <td>{{ resource[2] }}</td>
+                    <td class="clickable-cell">
+                        <div class="cell-content">
+                            {{ resource[3][:50] }}{{ '...' if resource[3]|length > 50 else '' }}
+                        </div>
+                    </td>
+                    <td><a href="{{ resource[4] }}" target="_blank" class="resource-link" onclick="event.stopPropagation()">🔗 Open</a></td>
+                    <td><span style="color: #667eea; font-size: 0.85rem;">👁️ View Details</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-message">No resources found in the database.</p>
+        {% endif %}
+    </div>
+
+    <!-- Tracker Table -->
+    <div class="table-section">
+        <h2 class="table-title">
+            📊 Tracker Table
+            <span class="record-count">({{ tracker_entries|length }} records)</span>
+        </h2>
+        {% if tracker_entries %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="id-col">ID</th>
+                    <th>User</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in tracker_entries %}
+                <tr class="clickable-row" data-type="tracker" data-id="{{ entry[0] }}" data-username="{{ entry[1] }}" data-date="{{ entry[2] }}" data-resource="{{ entry[3] if entry[3] else '' }}" data-goal="{{ entry[4] }}" data-status="{{ entry[5] }}" data-notes="{{ entry[6] if entry[6] else '' }}">
+                    <td class="id-col">{{ entry[0] }}</td>
+                    <td>{{ entry[1] }}</td>
+                    <td><span style="color: #667eea; font-size: 0.85rem;">👁️ View Details</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-message">No tracker entries found in the database.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal for detailed view -->
+<div id="detailModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <div class="modal-header" id="modalHeader">Details</div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+function showUserDetails(id, username, isAdmin) {
+    document.getElementById('modalHeader').textContent = '👤 User Details';
+    document.getElementById('modalBody').innerHTML = `
+        <div class="field">
+            <div class="field-label">ID:</div>
+            <div class="field-value">${id}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Username:</div>
+            <div class="field-value">${username}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Admin Status:</div>
+            <div class="field-value">${isAdmin ? 'Yes - Administrator' : 'No - Regular User'}</div>
+        </div>
+    `;
+    document.getElementById('detailModal').style.display = 'block';
+}
+
+function showResourceDetails(id, career, type, title, link) {
+    document.getElementById('modalHeader').textContent = '📚 Resource Details';
+    document.getElementById('modalBody').innerHTML = `
+        <div class="field">
+            <div class="field-label">ID:</div>
+            <div class="field-value">${id}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Career Name:</div>
+            <div class="field-value">${career}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Resource Type:</div>
+            <div class="field-value">${type}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Title:</div>
+            <div class="field-value">${title}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Link:</div>
+            <div class="field-value"><a href="${link}" target="_blank" class="resource-link full-link">${link}</a></div>
+        </div>
+    `;
+    document.getElementById('detailModal').style.display = 'block';
+}
+
+function showTrackerDetails(id, username, date, resource, goal, status, notes) {
+    document.getElementById('modalHeader').textContent = '📊 Tracker Entry Details';
+    document.getElementById('modalBody').innerHTML = `
+        <div class="field">
+            <div class="field-label">ID:</div>
+            <div class="field-value">${id}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">User:</div>
+            <div class="field-value">${username}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Date:</div>
+            <div class="field-value">${date}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Resource:</div>
+            <div class="field-value">${resource || 'Not specified'}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Goal:</div>
+            <div class="field-value">${goal}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Status:</div>
+            <div class="field-value">${status}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Notes:</div>
+            <div class="field-value">${notes || 'No notes'}</div>
+        </div>
+    `;
+    document.getElementById('detailModal').style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('detailModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('detailModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+    }
+}
+
+// Add click event listeners to all clickable rows
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.clickable-row').forEach(row => {
+        row.addEventListener('click', function() {
+            const type = this.dataset.type;
+            
+            if (type === 'user') {
+                showUserDetails(
+                    parseInt(this.dataset.id),
+                    this.dataset.username,
+                    parseInt(this.dataset.admin)
+                );
+            } else if (type === 'resource') {
+                showResourceDetails(
+                    parseInt(this.dataset.id),
+                    this.dataset.career,
+                    this.dataset.restype,
+                    this.dataset.title,
+                    this.dataset.link
+                );
+            } else if (type === 'tracker') {
+                showTrackerDetails(
+                    parseInt(this.dataset.id),
+                    this.dataset.username,
+                    this.dataset.date,
+                    this.dataset.resource,
+                    this.dataset.goal,
+                    this.dataset.status,
+                    this.dataset.notes
+                );
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

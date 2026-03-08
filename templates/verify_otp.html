@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Verify your phone number with OTP">
+    <title>Verify OTP - CareerMate</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .otp-input-container {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+        
+        .otp-input {
+            width: 3.5rem;
+            height: 3.5rem;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border: 2px solid var(--gray-300);
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        
+        .otp-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .phone-display {
+            background: var(--gray-100);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            color: var(--gray-700);
+        }
+        
+        .phone-display .phone-number {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .otp-timer {
+            text-align: center;
+            color: var(--gray-600);
+            margin-top: 1rem;
+            font-size: 0.95rem;
+        }
+        
+        .resend-otp {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        
+        .resend-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .resend-link:hover {
+            text-decoration: underline;
+        }
+        
+        .resend-link.disabled {
+            color: var(--gray-400);
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <span class="logo-icon large">📱</span>
+                <h1>Verify Your Phone</h1>
+                <p>Enter the OTP sent to your phone</p>
+            </div>
+
+            <div class="phone-display">
+                <span>OTP sent to</span><br>
+                <span class="phone-number">{{ phone_number }}</span>
+            </div>
+            {% if show_test_otp and test_otp %}
+            <div class="alert alert-success">
+                Test mode OTP: <strong>{{ test_otp }}</strong>
+            </div>
+            {% endif %}
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="/verify-otp" class="login-form" id="otpForm">
+                <div class="otp-input-container">
+                    <input type="text" class="otp-input" maxlength="1" name="otp1" id="otp1" required autocomplete="off" inputmode="numeric" pattern="[0-9]">
+                    <input type="text" class="otp-input" maxlength="1" name="otp2" id="otp2" required autocomplete="off" inputmode="numeric" pattern="[0-9]">
+                    <input type="text" class="otp-input" maxlength="1" name="otp3" id="otp3" required autocomplete="off" inputmode="numeric" pattern="[0-9]">
+                    <input type="text" class="otp-input" maxlength="1" name="otp4" id="otp4" required autocomplete="off" inputmode="numeric" pattern="[0-9]">
+                    <input type="text" class="otp-input" maxlength="1" name="otp5" id="otp5" required autocomplete="off" inputmode="numeric" pattern="[0-9]">
+                    <input type="text" class="otp-input" maxlength="1" name="otp6" id="otp6" required autocomplete="off" inputmode="numeric" pattern="[0-9]">
+                </div>
+
+                <div class="otp-timer">
+                    ⏰ OTP expires in <span id="timer">5:00</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" style="margin-top: 2rem;">Verify OTP</button>
+            </form>
+
+            <div class="resend-otp">
+                <span>Didn't receive the OTP? </span>
+                <a href="#" class="resend-link disabled" id="resendLink" onclick="resendOTP(event)">Resend OTP</a>
+            </div>
+
+            <p class="auth-switch" style="margin-top: 1.5rem;">
+                <a href="{{ url_for('register') }}">← Back to Registration</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Auto-focus and auto-advance OTP inputs
+        const otpInputs = document.querySelectorAll('.otp-input');
+        
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                const value = e.target.value;
+                
+                // Only allow digits
+                if (!/^\d$/.test(value)) {
+                    e.target.value = '';
+                    return;
+                }
+                
+                // Move to next input
+                if (value && index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                }
+            });
+            
+            input.addEventListener('keydown', (e) => {
+                // Handle backspace
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    otpInputs[index - 1].focus();
+                }
+                
+                // Handle paste
+                if (e.key === 'v' && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    navigator.clipboard.readText().then(text => {
+                        const digits = text.replace(/\D/g, '').slice(0, 6);
+                        digits.split('').forEach((digit, i) => {
+                            if (otpInputs[i]) {
+                                otpInputs[i].value = digit;
+                            }
+                        });
+                        if (digits.length === 6) {
+                            otpInputs[5].focus();
+                        }
+                    });
+                }
+            });
+        });
+        
+        // Focus first input on load
+        otpInputs[0].focus();
+        
+        // Timer countdown
+        let timeLeft = 300; // 5 minutes in seconds
+        const timerElement = document.getElementById('timer');
+        const resendLink = document.getElementById('resendLink');
+        
+        const countdown = setInterval(() => {
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                timerElement.textContent = 'Expired';
+                timerElement.style.color = 'var(--danger)';
+                resendLink.classList.remove('disabled');
+            }
+            
+            // Enable resend after 1 minute
+            if (timeLeft === 240) {
+                resendLink.classList.remove('disabled');
+            }
+        }, 1000);
+        
+        // Resend OTP function
+        function resendOTP(event) {
+            event.preventDefault();
+            if (resendLink.classList.contains('disabled')) {
+                return;
+            }
+            
+            // Send request to resend OTP
+            fetch('/resend-otp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ New OTP sent to your phone!');
+                    // Reset timer
+                    timeLeft = 300;
+                    resendLink.classList.add('disabled');
+                    timerElement.style.color = 'var(--gray-600)';
+                } else {
+                    alert('❌ ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('❌ Failed to resend OTP. Please try again.');
+            });
+        }
+    </script>
+</body>
+</html>

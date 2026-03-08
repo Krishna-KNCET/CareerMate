@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Daily Tracker - CareerMate{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Daily Learning Tracker</h1>
+        <p>Track your daily learning progress and stay consistent</p>
+    </div>
+
+    <div class="tracker-layout">
+        <!-- Add Entry Form -->
+        <div class="tracker-form-section">
+            <h2>Log Today's Progress</h2>
+            <form method="POST" class="tracker-form">
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="resource">Resource Studied</label>
+                    <input type="text" id="resource" name="resource" placeholder="e.g., Python Basics on YouTube" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="goal">Learning Goal</label>
+                    <input type="text" id="goal" name="goal" placeholder="e.g., Complete Chapter 3" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status" required>
+                        <option value="Completed">Completed</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Not Started">Not Started</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" name="notes" rows="3" placeholder="Any additional notes..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full">Save Progress</button>
+            </form>
+        </div>
+
+        <!-- History Section -->
+        <div class="tracker-history-section">
+            <h2>Your Learning History</h2>
+            {% if entries %}
+            <div class="entries-list">
+                {% for entry in entries %}
+                <div class="entry-card status-{{ entry.status|lower|replace(' ', '-') }}">
+                    <div class="entry-header">
+                        <span class="entry-date">{{ entry.date }}</span>
+                        <span class="entry-status {{ entry.status|lower|replace(' ', '-') }}">{{ entry.status }}</span>
+                    </div>
+                    <h4>{{ entry.goal }}</h4>
+                    <p class="entry-resource">📖 {{ entry.resource }}</p>
+                    {% if entry.notes %}
+                    <p class="entry-notes">{{ entry.notes }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <span class="empty-icon">📝</span>
+                <p>No entries yet. Start tracking your learning today!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

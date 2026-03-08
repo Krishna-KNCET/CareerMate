@@ -1,0 +1,30 @@
+CREATE DATABASE IF NOT EXISTS user_db;
+USE user_db;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  username VARCHAR(100) NOT NULL UNIQUE,
+  email VARCHAR(150) NOT NULL,
+  password VARCHAR(255) NOT NULL
+);
+
+-- Optional: tables to mirror the SQLite app
+CREATE TABLE IF NOT EXISTS resources (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  career_name VARCHAR(100) NOT NULL,
+  resource_type VARCHAR(50) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  link VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS tracker (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  date VARCHAR(20) NOT NULL,
+  resource VARCHAR(255),
+  goal VARCHAR(255) NOT NULL,
+  status VARCHAR(50) NOT NULL,
+  notes TEXT,
+  CONSTRAINT fk_tracker_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

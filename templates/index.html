@@ -1,0 +1,128 @@
+
+{% extends 'base.html' %}
+
+{% block title %}CareerMate - Home{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+
+{% block content %}
+    <!-- Navigation Header -->
+    <header class="homepage-header">
+        <div class="header-container">
+            <div class="header-logo">
+                <span class="logo-icon">🎓</span>
+                <span class="logo-text">CareerMate</span>
+            </div>
+            <nav class="header-nav">
+                <a href="#features" class="header-link">Features</a>
+                <a href="{{ url_for('contact') }}" class="header-link">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="homepage-main">
+        <div class="homepage-container">
+            {% if user %}
+            <section class="welcome-section logged-in">
+                <h1 class="welcome-title">Welcome back, {{ user['name'] or user['username'] }}!</h1>
+                <p class="welcome-subtitle">{{ user['email'] or 'Email not provided' }}</p>
+            </section>
+
+            <section class="profile-section">
+                <div class="profile-card">
+                    <h2 class="profile-title">Account</h2>
+                    <div class="profile-row"><strong>Name:</strong> {{ user['name'] or user['username'] }}</div>
+                    <div class="profile-row"><strong>Username:</strong> {{ user['username'] }}</div>
+                    <div class="profile-row"><strong>Email:</strong> {{ user['email'] or 'Not provided' }}</div>
+                    <div class="profile-row"><strong>Last login:</strong> {{ last_login or 'Not tracked' }}</div>
+                    <div class="profile-row"><strong>Member since:</strong> {{ created_at or 'Not available' }}</div>
+                </div>
+            </section>
+
+            <section class="activity-summary">
+                <div class="section-header">
+                    <h2>Activity Summary</h2>
+                    <a href="{{ url_for('tracker') }}" class="view-all">Open tracker →</a>
+                </div>
+
+                {% if total_activities and total_activities > 0 %}
+                <div class="summary-text">You have logged {{ total_activities }} {{ 'activity' if total_activities == 1 else 'activities' }}.</div>
+                <div class="actions-list">
+                    {% for action in recent_actions %}
+                    <div class="action-card">
+                        <div class="action-title">{{ action.goal }}</div>
+                        <div class="action-meta">{{ action.resource or 'Resource not specified' }} • {{ action.status }}</div>
+                        <div class="action-date">{{ action.date }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <span class="empty-icon">📝</span>
+                    <p>No activity yet. Start learning to see progress here.</p>
+                </div>
+                {% endif %}
+            </section>
+            {% else %}
+            
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+                <h1 class="welcome-title">Welcome to CareerMate</h1>
+                <p class="welcome-subtitle">Your Personalized Career Guidance</p>
+                <p class="welcome-subtitle">& Development Platform</p>
+            </section>
+
+            <!-- Features Grid -->
+            <section class="features-grid" id="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-title">Career Paths</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <div class="feature-title">Resources</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-title">Progress Tracker</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💡</div>
+                    <div class="feature-title">Expert Guidance</div>
+                </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <section class="action-section">
+                <a href="{{ url_for('login') }}" class="action-button student-login">
+                    <div class="action-icon">👤</div>
+                    <div class="action-content">
+                        <div class="action-title">Student Login</div>
+                        <div class="action-description">Access your dashboard</div>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('admin_login') }}" class="action-button admin-panel">
+                    <div class="action-icon">🔐</div>
+                    <div class="action-content">
+                        <div class="action-title">Admin Panel</div>
+                        <div class="action-description">Management & Database</div>
+                    </div>
+                </a>
+
+                <a href="{{ url_for('register') }}" class="action-button create-account">
+                    <div class="action-icon">✨</div>
+                    <div class="action-content">
+                        <div class="action-title">Create Account</div>
+                        <div class="action-description">New to CareerMate? Join now!</div>
+                    </div>
+                </a>
+            </section>
+            {% endif %}
+
+        </div>
+    </main>
+
+{% endblock %}

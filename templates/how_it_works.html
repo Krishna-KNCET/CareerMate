@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}How It Works - CareerMate{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>How CareerMate Works</h1>
+        <p>A simple guide to using CareerMate effectively</p>
+    </div>
+
+    <div class="workflow-section">
+        <div class="workflow-step">
+            <div class="step-number-large">1</div>
+            <div class="step-content">
+                <h3>Login to Your Account</h3>
+                <p>Start by logging into CareerMate with your username and password. Your progress and data are saved securely.</p>
+            </div>
+        </div>
+
+        <div class="workflow-step">
+            <div class="step-number-large">2</div>
+            <div class="step-content">
+                <h3>Explore Career Paths</h3>
+                <p>Browse through different career options like Software Developer, Data Analyst, AI Engineer, and more. Find what interests you.</p>
+            </div>
+        </div>
+
+        <div class="workflow-step">
+            <div class="step-number-large">3</div>
+            <div class="step-content">
+                <h3>Access Learning Resources</h3>
+                <p>Each career path comes with curated resources including YouTube tutorials, website references, and academic papers.</p>
+            </div>
+        </div>
+
+        <div class="workflow-step">
+            <div class="step-number-large">4</div>
+            <div class="step-content">
+                <h3>Learn Daily</h3>
+                <p>Use the provided resources to learn new skills. Start with beginner content and progress to advanced topics.</p>
+            </div>
+        </div>
+
+        <div class="workflow-step">
+            <div class="step-number-large">5</div>
+            <div class="step-content">
+                <h3>Track Your Progress</h3>
+                <p>Use the Daily Tracker to log your learning activities. Keep notes and track completion status for each goal.</p>
+            </div>
+        </div>
+
+        <div class="workflow-step">
+            <div class="step-number-large">6</div>
+            <div class="step-content">
+                <h3>Stay Consistent</h3>
+                <p>Review your learning history, stay motivated, and keep building skills towards your dream career.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta-section">
+        <h2>Ready to Start?</h2>
+        <a href="{{ url_for('careers') }}" class="btn btn-primary btn-large">Explore Careers →</a>
+    </div>
+</div>
+{% endblock %}
